@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/scripts/hooks/guard-bash.sh\"",
+            "timeout": 10,
+            "statusMessage": "Checking command against repo guard"
+          }
+        ]
+      }
+    ]
+  }
+}

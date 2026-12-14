@@ -221,3 +221,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# harness phase execution outputs
+phases/**/phase*-output.json
+phases/**/step*-output.json
+
+# agent tool runtime state
+.omc/
