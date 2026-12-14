@@ -1,7 +1,7 @@
 # ai-framework
 
-새 AI 프로젝트를 시작할 때 복사해 쓰는 **가벼운 에이전트 뼈대**.
-Codex와 Claude Code가 같은 규칙·스킬·검증을 공유한다. 파일 20개, 의존성은 `python3` · `jq` · `pytest`뿐이다.
+새 AI 프로젝트를 시작할 때 복사해 쓰는 가벼운 에이전트 기본 구조다.
+Codex와 Claude Code가 같은 규칙, 스킬, 검증을 함께 쓴다. 파일은 20개이고 의존성은 `python3`, `jq`, `pytest`뿐이다.
 
 ## 시작하기
 
@@ -94,27 +94,27 @@ ai-framework/
 
 ## 안전장치
 
-| 층 | 무엇을 막나 | 적용 대상 |
+| 장치 | 무엇을 막나 | 적용 대상 |
 |---|---|---|
-| 샌드박스 (실행기 기본) | 작업 디렉토리 밖 쓰기, 네트워크 | Codex · Claude |
-| 가드 훅 | `rm -rf`, force push, `reset --hard`, `git clean -f`, 파괴적 SQL | Codex · Claude |
-| 검증 게이트 | `verify.sh`가 실패한 step의 완료 처리 | 실행기 · Claude Stop 훅 · CI |
+| 샌드박스 (실행기 기본) | 작업 디렉토리 밖 쓰기, 네트워크 | Codex, Claude |
+| 가드 훅 | `rm -rf`, force push, `reset --hard`, `git clean -f`, 파괴적 SQL | Codex, Claude |
+| 검증 | `verify.sh`가 실패한 step의 완료 처리 | 실행기, Claude Stop 훅, CI |
 
 - 샌드박스가 실제 경계다. 가드 훅은 정규식이라 실수 방지용으로만 본다.
 - 샌드박스 안에서는 네트워크가 막힌다. 패키지 설치나 외부 API 호출이 필요한 step은 사람이 미리 준비하거나,
-  격리된 환경(컨테이너)에서 `--unsafe`로 돌린다. `--unsafe`는 승인·샌드박스를 모두 끈다.
+  격리된 환경(컨테이너)에서 `--unsafe`로 돌린다. `--unsafe`는 승인과 샌드박스를 모두 끈다.
 - Codex는 프로젝트를 신뢰(trust)하기 전에는 `.codex/hooks.json`을 읽지 않는다. 새 레포에서 한 번 승인한다.
 - 민감한 데이터를 다루는 프로젝트는 실제 자격증명을 작업 디렉토리 안에 두지 않는다.
 
 ## 새 프로젝트에서 채울 것
 
-1. `AGENTS.md`의 `{...}` — 스택, CRITICAL 규칙
-2. `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/ADR.md`
-3. `scripts/verify.sh` 하단 — 프로젝트 lint·test 명령 (훅·실행기·CI에 한 번에 반영된다)
-4. `.github/workflows/verify.yml` — 프로젝트 의존성 설치 단계
+1. `AGENTS.md`의 `{...}`에 스택과 CRITICAL 규칙을 적는다.
+2. `docs/PRD.md`, `docs/ARCHITECTURE.md`, `docs/ADR.md`를 채운다.
+3. `scripts/verify.sh` 하단에 프로젝트의 lint, test 명령을 넣는다. 훅, 실행기, CI에 한 번에 반영된다.
+4. `.github/workflows/verify.yml`에 프로젝트 의존성 설치 단계를 넣는다.
 
 ## 출처
 
-- [harness_framework](https://github.com/jha0313/harness_framework) — 기획 문서 템플릿, step 실행기
-- [repository-harness](https://github.com/hoangnb24/repository-harness) — `AGENTS.md` 단일 진입점, "근거 없는 정책을 지어내지 않는다 / 완료는 실행 결과로 주장한다" 원칙.
-  설치기·업데이터·부가 스킬은 가볍게 유지하려고 뺐다. 필요하면 해당 레포의 설치 스크립트를 `--merge`로 얹는다.
+- [harness_framework](https://github.com/jha0313/harness_framework)에서 기획 문서 템플릿과 step 실행기를 가져왔다.
+- [repository-harness](https://github.com/hoangnb24/repository-harness)에서 `AGENTS.md` 단일 진입점과 "근거 없는 정책을 지어내지 않는다 / 완료는 실행 결과로 주장한다" 원칙을 가져왔다.
+  설치기, 업데이터, 부가 스킬은 가볍게 유지하려고 뺐다. 필요하면 해당 레포의 설치 스크립트를 `--merge` 옵션으로 실행해 추가한다.
