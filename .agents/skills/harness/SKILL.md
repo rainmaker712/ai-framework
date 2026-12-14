@@ -1,6 +1,6 @@
 ---
 name: harness
-description: Harness step 워크플로우 — docs/ 탐색, 논의, phases/ step 설계·파일 생성, scripts/execute.py 실행. '하네스로 진행', '/harness', 'step 설계', 'phase 만들어' 요청 시 사용.
+description: Harness step 워크플로우. docs/ 탐색, 논의, phases/ step 설계와 파일 생성, scripts/execute.py 실행을 다룬다. '하네스로 진행', '/harness', 'step 설계', 'phase 만들어' 요청 시 사용.
 ---
 
 이 프로젝트는 Harness 프레임워크를 사용한다. 아래 워크플로우에 따라 작업을 진행하라.
@@ -11,7 +11,7 @@ description: Harness step 워크플로우 — docs/ 탐색, 논의, phases/ step
 
 ### A. 탐색
 
-`/docs/` 하위 문서(PRD, ARCHITECTURE, ADR 등)를 읽고 프로젝트의 기획·아키텍처·설계 의도를 파악한다. 필요하면 하위 에이전트로 병렬 탐색한다.
+`/docs/` 하위 문서(PRD, ARCHITECTURE, ADR 등)를 읽고 프로젝트의 기획, 아키텍처, 설계 의도를 파악한다. 필요하면 하위 에이전트로 병렬 탐색한다.
 
 ### B. 논의
 
@@ -23,13 +23,13 @@ description: Harness step 워크플로우 — docs/ 탐색, 논의, phases/ step
 
 설계 원칙:
 
-1. **Scope 최소화** — 하나의 step에서 하나의 레이어 또는 모듈만 다룬다. 여러 모듈을 동시에 수정해야 하면 step을 쪼갠다.
-2. **자기완결성** — 각 step 파일은 독립된 에이전트 세션(codex 또는 claude)에서 실행된다. "이전 대화에서 논의한 바와 같이" 같은 외부 참조는 금지한다. 필요한 정보는 전부 파일 안에 적는다.
-3. **사전 준비 강제** — 관련 문서 경로와 이전 step에서 생성/수정된 파일 경로를 명시한다. 세션이 코드를 읽고 맥락을 파악한 뒤 작업하도록 유도한다.
-4. **시그니처 수준 지시** — 함수/클래스의 인터페이스만 제시하고 내부 구현은 에이전트 재량에 맡긴다. 단, 설계 의도에서 벗어나면 안 되는 핵심 규칙(멱등성, 보안, 데이터 무결성 등)은 반드시 명시한다.
-5. **AC는 실행 가능한 커맨드** — "~가 동작해야 한다" 같은 추상적 서술이 아닌 `bash scripts/verify.sh` 같은 실제 실행 가능한 검증 커맨드를 포함한다.
-6. **주의사항은 구체적으로** — "조심해라" 대신 "X를 하지 마라. 이유: Y" 형식으로 적는다.
-7. **네이밍** — step name은 kebab-case slug로, 해당 step의 핵심 모듈/작업을 한두 단어로 표현한다 (예: `project-setup`, `api-layer`, `auth-flow`).
+1. Scope를 최소화한다. 하나의 step에서 하나의 레이어 또는 모듈만 다룬다. 여러 모듈을 동시에 수정해야 하면 step을 쪼갠다.
+2. step 파일은 자기완결적으로 쓴다. 각 step 파일은 독립된 에이전트 세션(codex 또는 claude)에서 실행된다. "이전 대화에서 논의한 바와 같이" 같은 외부 참조는 금지한다. 필요한 정보는 전부 파일 안에 적는다.
+3. 사전 준비를 강제한다. 관련 문서 경로와 이전 step에서 생성/수정된 파일 경로를 명시한다. 세션이 코드를 읽고 맥락을 파악한 뒤 작업하도록 유도한다.
+4. 시그니처 수준으로 지시한다. 함수/클래스의 인터페이스만 제시하고 내부 구현은 에이전트 재량에 맡긴다. 단, 설계 의도에서 벗어나면 안 되는 핵심 규칙(멱등성, 보안, 데이터 무결성 등)은 반드시 명시한다.
+5. AC는 실행 가능한 커맨드로 쓴다. "~가 동작해야 한다" 같은 추상적 서술이 아닌 `bash scripts/verify.sh` 같은 실제 실행 가능한 검증 커맨드를 포함한다.
+6. 주의사항은 구체적으로 쓴다. "조심해라" 대신 "X를 하지 마라. 이유: Y" 형식으로 적는다.
+7. step name은 kebab-case slug로, 해당 step의 핵심 모듈/작업을 한두 단어로 표현한다 (예: `project-setup`, `api-layer`, `auth-flow`).
 
 ### D. 파일 생성
 
@@ -113,7 +113,7 @@ description: Harness step 워크플로우 — docs/ 탐색, 논의, phases/ step
 ## Acceptance Criteria
 
 ```bash
-bash scripts/verify.sh   # lint·테스트 통과
+bash scripts/verify.sh   # lint, 테스트 통과
 ```
 
 ## 검증 절차
@@ -145,13 +145,13 @@ python3 scripts/execute.py {task-name} --unsafe        # 샌드박스 없이 (�
 
 execute.py가 자동으로 처리하는 것:
 
-- `feat-{task-name}` 브랜치 생성/checkout
-- 가드레일 주입 — AGENTS.md + docs/*.md 내용을 매 step 프롬프트에 포함
-- 컨텍스트 누적 — 완료된 step의 summary를 다음 step 프롬프트에 전달
-- 자가 교정 — 실패 시 최대 3회 재시도하며, 이전 에러 메시지를 프롬프트에 피드백
-- 검증 게이트 — step이 completed를 선언해도 `scripts/verify.sh`가 통과해야 완료로 인정
-- 2단계 커밋 — 코드 변경(`feat`)과 메타데이터(`chore`)를 분리 커밋 (에이전트는 직접 커밋하지 않는다)
-- 타임스탬프 — started_at, completed_at, failed_at, blocked_at 자동 기록
+- `feat-{task-name}` 브랜치를 만들거나 checkout한다.
+- AGENTS.md와 docs/*.md 내용을 매 step 프롬프트에 넣는다.
+- 완료된 step의 summary를 다음 step 프롬프트에 전달한다.
+- 실패하면 최대 3회 재시도하고, 이전 에러 메시지를 프롬프트에 넣는다.
+- step이 completed를 선언해도 `scripts/verify.sh`가 통과해야 완료로 인정한다.
+- 코드 변경(`feat`)과 메타데이터(`chore`)를 나눠 2단계로 커밋한다. 에이전트는 직접 커밋하지 않는다.
+- started_at, completed_at, failed_at, blocked_at 타임스탬프를 자동으로 기록한다.
 
 에러 복구:
 
